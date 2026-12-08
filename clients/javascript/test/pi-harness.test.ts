@@ -243,3 +243,30 @@ it('parks a tool on a signal across reopen and wakes it when the signal arrives'
   });
   await second.harness.close(context);
 });
+
+it('observes conversation views across a run and rejects invalid request identities', async () => {
+  const { db } = await createDatabase();
+  const { harness, root } = await openHarness(db, {
+    responses: [fauxAssistantMessage('observed')],
+  });
+  let updates = 0;
+  const observation = await harness.observeConversation(
+    root.id,
+    {
+      advance: (call) => {
+        if (call.kind === 'value') updates++;
+      },
+      end: () => {},
+    },
+    context,
+  );
+  expect(observation.value.conversation.id).toBe(root.id);
+  await expect(root.submit(input(''), context)).rejects.toThrow();
+  await expect(root.submit(input('bad\0id'), context)).rejects.toThrow();
+
+  const submission = await root.submit(input(crypto.randomUUID()), context);
+  expect((await submission.wait(context)).status).toBe('done');
+  expect(updates).toBeGreaterThan(0);
+  observation.detach();
+  await harness.close(context);
+});
