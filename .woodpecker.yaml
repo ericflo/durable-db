@@ -5,7 +5,7 @@ when:
 
 steps:
   - name: dependency-audit
-    image: localhost:32000/epsilon-ci-buildpack:main-20261128010825-1bc545742cc7@sha256:9f94d9d6ed8a9630ee38a019fc6a9785aa53ad2afe27c6b3474074da2a2a1fe7
+    image: localhost:32000/epsilon-ci-buildpack:main-20261208205251-ff31ecea2d25@sha256:97d1869baf488c5b973094bb6fc8413cd4ca51a8fa948c027b0a69ca02c3e8b0
     commands:
       - scripts/audit-dependencies.sh
     backend_options:
@@ -23,7 +23,7 @@ steps:
           seccompProfile: {type: RuntimeDefault}
 
   - name: javascript-audit
-    image: localhost:32000/epsilon-ci-buildpack:main-20261128010825-1bc545742cc7@sha256:9f94d9d6ed8a9630ee38a019fc6a9785aa53ad2afe27c6b3474074da2a2a1fe7
+    image: localhost:32000/epsilon-ci-buildpack:main-20261208205251-ff31ecea2d25@sha256:97d1869baf488c5b973094bb6fc8413cd4ca51a8fa948c027b0a69ca02c3e8b0
     commands:
       - scripts/audit-javascript.sh
     backend_options:
@@ -42,7 +42,7 @@ steps:
 
   - name: verify-and-build
     depends_on: [dependency-audit, javascript-audit]
-    image: localhost:32000/epsilon-buildkit:main-20261128010825-1bc545742cc7@sha256:36b2e87404bfc2253c02e54ece0e3ed3eb72aa89f0dfa701d065064a28915ac5
+    image: localhost:32000/epsilon-buildkit:main-20261208205251-ff31ecea2d25@sha256:f36dd92821edeac7baab8b08eb16310a3cbfa939ff22c76fb2e9f420c28131b8
     commands:
       # A clean copy of the commit with stable permissions, so the build
       # cache does not depend on how the checkout volume was mounted. It is
@@ -100,7 +100,7 @@ steps:
           seccompProfile: {type: RuntimeDefault}
 
   - name: publish-docs
-    image: localhost:32000/epsilon-ci-buildpack:main-20261128010825-1bc545742cc7@sha256:9f94d9d6ed8a9630ee38a019fc6a9785aa53ad2afe27c6b3474074da2a2a1fe7
+    image: localhost:32000/epsilon-ci-buildpack:main-20261208205251-ff31ecea2d25@sha256:97d1869baf488c5b973094bb6fc8413cd4ca51a8fa948c027b0a69ca02c3e8b0
     depends_on: [verify-and-build]
     when:
       - evaluate: 'CI_COMMIT_BRANCH == CI_REPO_DEFAULT_BRANCH && CI_PIPELINE_EVENT != "tag"'
