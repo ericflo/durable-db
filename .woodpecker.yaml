@@ -5,7 +5,7 @@ when:
 
 steps:
   - name: dependency-audit
-    image: localhost:32000/epsilon-ci-buildpack:main-20261208205251-ff31ecea2d25@sha256:97d1869baf488c5b973094bb6fc8413cd4ca51a8fa948c027b0a69ca02c3e8b0
+    image: localhost:32000/epsilon-ci-buildpack:main-20261209035005-39cdc39c0b45@sha256:2bac52807c19700e42aea95d86d7b39baa92bc1f00d32f41b138a0ce31a36fbb
     commands:
       - scripts/audit-dependencies.sh
     backend_options:
@@ -23,7 +23,7 @@ steps:
           seccompProfile: {type: RuntimeDefault}
 
   - name: javascript-audit
-    image: localhost:32000/epsilon-ci-buildpack:main-20261208205251-ff31ecea2d25@sha256:97d1869baf488c5b973094bb6fc8413cd4ca51a8fa948c027b0a69ca02c3e8b0
+    image: localhost:32000/epsilon-ci-buildpack:main-20261209035005-39cdc39c0b45@sha256:2bac52807c19700e42aea95d86d7b39baa92bc1f00d32f41b138a0ce31a36fbb
     commands:
       - scripts/audit-javascript.sh
     backend_options:
@@ -100,7 +100,7 @@ steps:
           seccompProfile: {type: RuntimeDefault}
 
   - name: publish-docs
-    image: localhost:32000/epsilon-ci-buildpack:main-20261208205251-ff31ecea2d25@sha256:97d1869baf488c5b973094bb6fc8413cd4ca51a8fa948c027b0a69ca02c3e8b0
+    image: localhost:32000/epsilon-ci-buildpack:main-20261209035005-39cdc39c0b45@sha256:2bac52807c19700e42aea95d86d7b39baa92bc1f00d32f41b138a0ce31a36fbb
     depends_on: [verify-and-build]
     when:
       - evaluate: 'CI_COMMIT_BRANCH == CI_REPO_DEFAULT_BRANCH && CI_PIPELINE_EVENT != "tag"'
