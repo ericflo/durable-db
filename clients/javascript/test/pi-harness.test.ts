@@ -270,3 +270,70 @@ it('observes conversation views across a run and rejects invalid request identit
   observation.detach();
   await harness.close(context);
 });
+
+it('resolves a pending namespace nested tool call once its extension registers', async () => {
+  const { db } = await createDatabase();
+  const faux = fauxProvider();
+  faux.setResponses([
+    fauxAssistantMessage(fauxToolCall('caller', {}), { stopReason: 'toolUse' }),
+    fauxAssistantMessage('resolved'),
+  ]);
+  const models = createModels();
+  models.setProvider(faux.provider);
+  const registry = createRegistry();
+  const caller = defineTool({
+    name: 'caller',
+    description: 'Calls a tool in a pending namespace',
+    replay: 'safe',
+    parameters: { type: 'object', properties: {}, additionalProperties: false },
+    execute: async (_args, api, callContext) => {
+      const nested = await api.executeTool('remote__Ping', {}, callContext, {
+        namespace: 'remote',
+      });
+      return {
+        output: [{ type: 'text', text: String(nested.structuredOutput ?? '') }],
+        isError: nested.isError,
+      };
+    },
+  });
+  registry.install(
+    defineExtension({
+      name: 'caller-ext',
+      namespaces: [{ name: 'remote', description: 'Remote tools', pending: true }],
+      tools: [caller],
+    }),
+  );
+  const storage = await openPiStorage(db);
+  const harness = await Harness.open(storage, { models, registry, onReport: () => {} }, context);
+  const model = faux.getModel();
+  const root = await harness.root(context, {
+    agent: { model: { provider: model.provider, modelId: model.id } },
+  });
+
+  const submission = await root.submit(input(crypto.randomUUID()), context);
+  setTimeout(() => {
+    registry.install(
+      defineExtension({
+        name: 'remote-ext',
+        namespace: { name: 'remote', description: 'Remote tools', pending: false },
+        tools: [
+          defineTool({
+            name: 'remote__ping',
+            description: 'Responds pong',
+            replay: 'safe',
+            parameters: { type: 'object', properties: {}, additionalProperties: false },
+            execute: async () => ({ output: [{ type: 'text', text: 'pong' }] }),
+          }),
+        ],
+      }),
+    );
+  }, 50);
+
+  expect((await submission.wait(context)).status).toBe('done');
+  const entries = await history(root);
+  expect(kinds(entries, 'pi.tool-result')[0]!.model![0]).toMatchObject({
+    content: [{ type: 'text', text: 'pong' }],
+    isError: false,
+  });
+  await harness.close(context);
+});

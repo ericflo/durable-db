@@ -14,7 +14,7 @@ let opened = 0;
 
 registerStorageConformance(
   { describe, expect, it },
-  'pi-durable 1.8.0 storage conformance',
+  'pi-durable 1.10.0 storage conformance',
   async (use) => {
     const storage = await openPiStorage(db, { prefix: `case-${++opened}/` });
     try {
